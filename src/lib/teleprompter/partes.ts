@@ -24,6 +24,9 @@ export function expandirPartes(escenas: EscenaTeleprompter[]): EscenaTeleprompte
 // La escena del guion (y del montaje) a la que pertenece una entrada del teleprompter.
 export const idEscenaBase = (escena: EscenaTeleprompter) => escena.parte?.escena ?? escena.id;
 
+// Id de una escena (`E07`) o de una de sus partes (`E07-2`): lo que aceptan la subida de tomas
+// y la edición de textos.
+export const ID_ESCENA_O_PARTE = /^E\d{2}(?:-\d{1,2})?$/;
 const PATRON_PARTE = /^(E\d{2})-(\d{1,2})$/;
 
 export function separarIdParte(id: string): { escena: string; parte: number | null } {

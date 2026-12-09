@@ -132,6 +132,25 @@ describe("Server Actions del teleprompter", () => {
     expect(refreshSimulado).toHaveBeenCalledOnce();
   });
 
+  it("guarda los textos de una parte con su id (la API cambia solo esas frases)", async () => {
+    await expect(guardarTextos(solicitudTextos([
+      { id: "E07-2", cues: ["Texto de la parte dos."] },
+    ]))).resolves.toEqual({ ok: true, teleprompter });
+
+    expect(escribirSimulado).toHaveBeenCalledWith(
+      "/api/cursos/react/lecciones/4/guion/textos",
+      { version: "a".repeat(64), escenas: [{ id: "E07-2", cues: ["Texto de la parte dos."] }] },
+      "PUT",
+    );
+  });
+
+  it.each(["E07-", "E07-100", "E7-1"])("rechaza el id de parte %s", async (id) => {
+    const resultado = await guardarTextos(solicitudTextos([{ id, cues: ["Texto válido"] }]));
+
+    expect(resultado.ok).toBe(false);
+    expect(escribirSimulado).not.toHaveBeenCalled();
+  });
+
   it("acepta escenas vacías si envía todos los ganchos", async () => {
     await expect(guardarTextos(solicitudTextos([], "a".repeat(64), [
       { id: "gancho-1", texto: "  Texto de gancho válido  " },
