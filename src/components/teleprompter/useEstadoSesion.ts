@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { planDe } from "@/components/teleprompter/estadoEscena";
+import { expandirPartes } from "@/lib/teleprompter/partes";
 import type { Preferencias } from "@/lib/teleprompter/preferencias";
 import type {
   EscenaTeleprompter,
@@ -26,8 +27,9 @@ export function useEstadoSesion(datos: DatosTeleprompter, pref: Preferencias) {
     setDatosAnteriores(datos);
     setGuion(datos);
   }
+  // Las escenas de voz largas salen partidas: una entrada por parte.
   const escenas = useMemo(
-    () => guion.escenas.filter(({ modo }) => (modo as string) !== "animacion"),
+    () => expandirPartes(guion.escenas.filter(({ modo }) => (modo as string) !== "animacion")),
     [guion.escenas],
   );
   const [indice, setIndice] = useState(() => indiceInicial(escenas));

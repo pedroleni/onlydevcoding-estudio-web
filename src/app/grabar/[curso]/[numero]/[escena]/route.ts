@@ -1,5 +1,6 @@
 import { urlApi } from "@/lib/api-escritura";
 import { comprobarCuerpo, comprobarOrigen, json, reenviarSubida } from "@/lib/subida-directa";
+import { ID_ESCENA_O_PARTE } from "@/lib/teleprompter/partes";
 
 // Subida de las tomas de voz (WAV de hasta 200 MiB). Esta ruta no pasa por el Proxy de Next
 // (ver `src/proxy.ts`): las comprobaciones comunes y el reenvío en streaming con el token del
@@ -7,7 +8,6 @@ import { comprobarCuerpo, comprobarOrigen, json, reenviarSubida } from "@/lib/su
 
 const CURSO_VALIDO = /^[a-z0-9-]{1,40}$/;
 const NUMERO_VALIDO = /^[1-9][0-9]{0,2}$/;
-const ESCENA_VALIDA = /^E[0-9]{2}$/;
 const MAXIMO_TOMA_BYTES = 209_715_200;
 const MAXIMO_DIGITOS_CONTENT_LENGTH = 9;
 
@@ -23,7 +23,7 @@ export async function PUT(request: Request, { params }: Contexto): Promise<Respo
   if (
     !CURSO_VALIDO.test(curso) ||
     !NUMERO_VALIDO.test(numero) ||
-    !ESCENA_VALIDA.test(escena)
+    !ID_ESCENA_O_PARTE.test(escena)
   ) {
     return json("La ruta no es válida", 400);
   }

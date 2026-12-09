@@ -166,7 +166,7 @@ export function SesionTeleprompter({
         prompterRef={prompterRef}
         videoRef={videoRef}
         alCargarVideo={() => {
-          if (!lectura.enMarchaAhora()) colocarPrevia(ctx, escena?.id);
+          if (!lectura.enMarchaAhora()) colocarPrevia(ctx, escena);
         }}
         alGuardarTexto={(nuevo) => alGuardarTexto(ctx, nuevo)}
         alCancelarEdicion={() => cancelarEdicion(ctx)}

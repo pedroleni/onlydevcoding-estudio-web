@@ -27,6 +27,22 @@ type ParametrosToma = {
   fps: number;
 };
 
+// Una parte de una escena: el trozo del montaje que cubren sus frases [desde, hasta). Si el
+// montaje no cuadra con las frases (está sin rehacer), se usa la escena entera.
+export function trozoMontaje<T extends EscenaMontaje>(escena: T, desde: number, hasta: number): T {
+  const { cues } = escena;
+  if (desde < 0 || desde >= hasta || hasta > cues.length) return escena;
+  const inicio = cues[desde];
+  const fin = hasta < cues.length ? cues[hasta] : escena.duracion;
+  if (fin <= inicio) return escena;
+  return {
+    ...escena,
+    inicio: escena.inicio + inicio,
+    duracion: fin - inicio,
+    cues: cues.slice(desde, hasta).map((cue) => cue - inicio),
+  };
+}
+
 const limitarRitmo = (ritmo: number) =>
   Math.min(4, Math.max(0.25, ritmo));
 

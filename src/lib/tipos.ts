@@ -201,6 +201,16 @@ export interface EstadoPrevia {
   trabajo: Trabajo | null;
 }
 
+// Parte de una escena de voz larga: las frases [desde, hasta) que se graban juntas.
+export interface ParteTeleprompter {
+  numero: number;
+  desde: number;
+  hasta: number;
+  grabada: boolean;
+  toma: string | null;
+  version_toma: number | null;
+}
+
 export interface EscenaTeleprompter {
   id: string;
   modo: "voz" | "camara";
@@ -213,6 +223,10 @@ export interface EscenaTeleprompter {
   grabada: boolean;
   toma: string | null;
   version_toma: number | null;
+  // Lo que da la API: las partes de una escena de voz (vacío si se graba entera).
+  partes?: ParteTeleprompter[];
+  // Solo en la web: esta entrada es la parte `numero` de `escena` (ver `expandirPartes`).
+  parte?: { escena: string; numero: number; de: number; desde: number; hasta: number };
 }
 
 export interface Montaje {
@@ -248,6 +262,8 @@ export interface TomaGuardada {
   ruta: string;
   version: number;
   bytes: number;
+  // Al subir una parte: si ya estaban todas y la API las ha unido en `E<NN>.wav`.
+  unida?: boolean;
 }
 
 // Tomas de cámara entregadas (`GET /api/cursos/{curso}/lecciones/{numero}/entregas`).

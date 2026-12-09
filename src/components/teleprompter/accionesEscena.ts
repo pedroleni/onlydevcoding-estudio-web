@@ -2,18 +2,26 @@ import type { ContextoSesion } from "@/components/teleprompter/contextoSesion";
 import type { EventoToma } from "@/components/teleprompter/PieControles";
 import { colocarVideo, seguirToma } from "@/components/teleprompter/sincroniaPrevia";
 import { ponerTexto } from "@/components/teleprompter/useLectura";
+import { idEscenaBase } from "@/lib/teleprompter/partes";
+import { trozoMontaje } from "@/lib/teleprompter/previa";
+import type { EscenaTeleprompter } from "@/lib/tipos";
 
-export const escenaMontajeDe = (ctx: ContextoSesion, id: string | undefined) =>
-  ctx.montaje?.escenas.find((candidata) => candidata.id === id);
+// La escena en el montaje; si es una parte, solo el trozo de sus frases.
+export function escenaMontajeDe(ctx: ContextoSesion, escena: EscenaTeleprompter | undefined) {
+  if (!escena) return undefined;
+  const entera = ctx.montaje?.escenas.find(({ id }) => id === idEscenaBase(escena));
+  if (!entera || !escena.parte) return entera;
+  return trozoMontaje(entera, escena.parte.desde, escena.parte.hasta);
+}
 
 // ---------- vista previa ----------
-export function colocarPrevia(ctx: ContextoSesion, id: string | undefined) {
-  if (ctx.montaje) colocarVideo(ctx.videoRef.current, escenaMontajeDe(ctx, id), ctx.montaje.fps);
+export function colocarPrevia(ctx: ContextoSesion, escena: EscenaTeleprompter | undefined) {
+  if (ctx.montaje) colocarVideo(ctx.videoRef.current, escenaMontajeDe(ctx, escena), ctx.montaje.fps);
 }
 
 export function alEventoToma(ctx: ContextoSesion, audio: HTMLAudioElement, evento: EventoToma) {
   cancelAnimationFrame(ctx.bucleTomaRef.current);
-  const escenaMontaje = escenaMontajeDe(ctx, ctx.escena?.id);
+  const escenaMontaje = escenaMontajeDe(ctx, ctx.escena);
   const { montaje } = ctx;
   if (!montaje || !escenaMontaje) return;
   const acompanar = () => {
@@ -48,5 +56,5 @@ export function mostrarEscena(ctx: ContextoSesion, i: number) {
   ctx.setEstado(null);
   ponerTexto(ctx.relojRef.current, "0:00");
   ctx.prompterRef.current?.scrollTo?.({ top: 0, behavior: "instant" });
-  colocarPrevia(ctx, escenas[nuevo].id);
+  colocarPrevia(ctx, escenas[nuevo]);
 }

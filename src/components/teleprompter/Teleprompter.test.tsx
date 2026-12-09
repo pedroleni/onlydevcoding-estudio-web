@@ -107,6 +107,28 @@ const datos: DatosTeleprompter = {
   },
 };
 
+// Una escena de voz larga que se graba en dos partes (la primera ya grabada).
+const datosConPartes: DatosTeleprompter = {
+  ...datos,
+  escenas: [
+    ...datos.escenas,
+    escena("E06", "voz", {
+      cues: [{ texto: "Primera parte inventada." }, { texto: "Segunda parte inventada." }],
+      partes: [
+        {
+          numero: 1,
+          desde: 0,
+          hasta: 1,
+          grabada: true,
+          toma: "grabaciones/partes/E06-1de2.wav",
+          version_toma: 5,
+        },
+        { numero: 2, desde: 1, hasta: 2, grabada: false, toma: null, version_toma: null },
+      ],
+    }),
+  ],
+};
+
 const lecciones = [
   { curso: "curso-ficticio", numero: 2, titulo: "Otra lección ficticia", nombreCurso: "Curso ficticio" },
   { curso: "curso-ficticio", numero: 4, titulo: "Lección ficticia", nombreCurso: "Curso ficticio" },
@@ -397,6 +419,60 @@ describe("Teleprompter", () => {
       "Ya grabada: E03.wav (puedes repetirla).",
     );
     expect(screen.getByTestId("toma").getAttribute("src")).toMatch(/&v=1$/);
+  });
+
+  it("una escena de voz con partes sale partida y cada parte se sube con su id", async () => {
+    pintar(datosConPartes);
+
+    await userEvent.click(screen.getByRole("button", { name: "E06-1 ✓" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Parte 1 de 2 ya grabada (puedes repetirla).",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "E06-2" }));
+    expect(
+      screen.getByRole("heading", { name: "E06-2 · Escena ficticia E06 · parte 2 de 2" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("prompter")).toHaveTextContent("Segunda parte inventada.");
+    expect(screen.getByTestId("prompter")).not.toHaveTextContent("Primera parte inventada.");
+
+    vi.mocked(subirToma).mockResolvedValue({
+      escena: "E06-2",
+      ruta: "grabaciones/partes/E06-2de2.wav",
+      version: 9,
+      bytes: 100,
+      unida: true,
+    });
+    await userEvent.click(screen.getByRole("button", { name: /Grabar/ }));
+    await screen.findByText("Silencio");
+    await userEvent.click(screen.getByRole("button", { name: /Parar/ }));
+
+    await waitFor(() => expect(subirToma).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(subirToma).mock.calls[0][2]).toBe("E06-2");
+    expect(
+      await screen.findByText("Guardada la parte 2. E06 completa: partes unidas en E06.wav."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "E06-2 ✓" })).toBeInTheDocument();
+  });
+
+  it("editar el texto de una parte guarda solo sus frases con el id de la parte", async () => {
+    vi.mocked(guardarTextos).mockResolvedValueOnce({ ok: true, teleprompter: datosConPartes });
+    pintar(datosConPartes);
+
+    await userEvent.click(screen.getByRole("button", { name: "E06-2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Editar texto" }));
+    expect(screen.getAllByRole("textbox")).toHaveLength(1);
+    const frase = screen.getByLabelText("Frase 1");
+    await userEvent.clear(frase);
+    await userEvent.type(frase, "Segunda parte cambiada.");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar texto" }));
+
+    expect(guardarTextos).toHaveBeenCalledWith({
+      curso: "curso-ficticio",
+      numero: 4,
+      version: "0".repeat(64),
+      escenas: [{ id: "E06-2", cues: ["Segunda parte cambiada."] }],
+    });
   });
 
   it("guarda la lección abierta y el ritmo en las preferencias", async () => {

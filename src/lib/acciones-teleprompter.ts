@@ -6,10 +6,10 @@ import { escribirEnApi, leerJson } from "@/lib/escritura-con-detalle";
 import { leccionValida } from "@/lib/curso";
 import { esObjeto } from "@/lib/es-objeto";
 import { origenPermitido } from "@/lib/origen-servidor";
+import { ID_ESCENA_O_PARTE } from "@/lib/teleprompter/partes";
 import type { Teleprompter, Trabajo } from "@/lib/tipos";
 
 const VERSION_VALIDA = /^[0-9a-f]{64}$/;
-const ESCENA_VALIDA = /^E\d{2}$/;
 const GANCHO_VALIDO = /^[A-Za-z0-9_-]{1,40}$/;
 const MAXIMO_ELEMENTOS = 200;
 const MAXIMO_GANCHOS = 20;
@@ -67,7 +67,8 @@ function normalizarLista(valor: unknown): string[] | null {
 function normalizarEscena(valor: unknown): TextosEscena | null {
   if (!esObjeto(valor)) return null;
   const { id, cues, puntos } = valor;
-  if (typeof id !== "string" || !ESCENA_VALIDA.test(id)) return null;
+  // Una parte (`E07-2`) solo trae sus frases: la API cambia solo esas.
+  if (typeof id !== "string" || !ID_ESCENA_O_PARTE.test(id)) return null;
 
   const cuesNormalizados = cues === undefined ? undefined : normalizarLista(cues);
   const puntosNormalizados = puntos === undefined ? undefined : normalizarLista(puntos);
