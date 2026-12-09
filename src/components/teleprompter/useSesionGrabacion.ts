@@ -22,6 +22,7 @@ import {
 import { guardarPreferencias, leerPreferencias } from "@/lib/teleprompter/preferencias";
 import { mensajeError } from "@/lib/mensaje-error";
 import { mensajeFalloMicro } from "@/lib/teleprompter/microfonos";
+import { separarIdParte } from "@/lib/teleprompter/partes";
 import type { TomaGuardada } from "@/lib/tipos";
 
 export type Pendiente = { escena: string; wav: Blob };
@@ -183,6 +184,14 @@ function empezarGrabacion(v: Vivo, entorno: Entorno, flujo: MediaStream, idEscen
   entorno.setGrabando(true);
 }
 
+function mensajeGuardada(idEscena: string, toma: TomaGuardada) {
+  const { escena, parte } = separarIdParte(idEscena);
+  if (parte === null) return `Guardada: ${idEscena}.wav. Escúchala o pasa a la siguiente con →.`;
+  return toma.unida
+    ? `Guardada la parte ${parte}. ${escena} completa: partes unidas en ${escena}.wav.`
+    : `Guardada la parte ${parte} de ${escena}. Escúchala o pasa a la siguiente con →.`;
+}
+
 async function subir(v: Vivo, entorno: Entorno, wav: Blob, idEscena: string): Promise<Subida> {
   const { curso, numero, alEstado, alGuardar, setPendientes, setTomas } = entorno;
   alEstado("Guardando…");
@@ -190,7 +199,7 @@ async function subir(v: Vivo, entorno: Entorno, wav: Blob, idEscena: string): Pr
     const toma = await subirToma(curso, numero, idEscena, wav);
     setPendientes((actuales) => actuales.filter((p) => p.escena !== idEscena));
     setTomas((anteriores) => ({ ...anteriores, [idEscena]: toma }));
-    alEstado(`Guardada: ${idEscena}.wav. Escúchala o pasa a la siguiente con →.`);
+    alEstado(mensajeGuardada(idEscena, toma));
     if (!v.cerrado) alGuardar();
     return { ok: true };
   } catch (error) {

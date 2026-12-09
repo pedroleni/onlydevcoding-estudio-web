@@ -7,6 +7,7 @@ import { Mensaje } from "@/components/teleprompter/Mensaje";
 import { PanelPrevia } from "@/components/teleprompter/PanelPrevia";
 import { TextoConRitmo } from "@/components/teleprompter/TextoConRitmo";
 import type { SeguimientoPrevia } from "@/components/teleprompter/useSeguimientoPrevia";
+import { idEscenaBase } from "@/lib/teleprompter/partes";
 import type { Preferencias } from "@/lib/teleprompter/preferencias";
 import type { Plan } from "@/lib/teleprompter/ritmo";
 import type {
@@ -150,7 +151,7 @@ export function ZonaEscena({
           previa={guion.previa}
           seguimiento={seguimiento}
           montaje={guion.montaje}
-          escena={escena.id}
+          escena={idEscenaBase(escena)}
           videoRef={videoRef}
           alCargarVideo={alCargarVideo}
         />

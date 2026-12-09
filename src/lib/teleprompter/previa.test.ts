@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Plan } from "./ritmo";
-import { objetivoLectura, objetivoToma } from "./previa";
+import { objetivoLectura, objetivoToma, trozoMontaje } from "./previa";
 
 const plan: Plan = {
   pasos: [
@@ -143,5 +143,26 @@ describe("objetivoToma", () => {
         fps: 1,
       })?.ritmo,
     ).toBe(ritmo);
+  });
+});
+
+describe("trozoMontaje", () => {
+  const escena = { inicio: 100, duracion: 90, cues: [0, 20, 50, 70] };
+
+  it("da el trozo de la escena que cubren las frases de una parte", () => {
+    expect(trozoMontaje(escena, 1, 3)).toEqual({ inicio: 120, duracion: 50, cues: [0, 30] });
+  });
+
+  it("la última parte llega hasta el final de la escena", () => {
+    expect(trozoMontaje(escena, 3, 4)).toEqual({ inicio: 170, duracion: 20, cues: [0] });
+  });
+
+  it("devuelve la escena entera si el montaje no cuadra con las frases", () => {
+    expect(trozoMontaje(escena, 3, 6)).toBe(escena);
+    expect(trozoMontaje({ inicio: 0, duracion: 30, cues: [10, 0] }, 0, 1)).toEqual({
+      inicio: 0,
+      duracion: 30,
+      cues: [10, 0],
+    });
   });
 });

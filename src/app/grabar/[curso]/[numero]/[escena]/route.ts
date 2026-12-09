@@ -7,7 +7,8 @@ import { comprobarCuerpo, comprobarOrigen, json, reenviarSubida } from "@/lib/su
 
 const CURSO_VALIDO = /^[a-z0-9-]{1,40}$/;
 const NUMERO_VALIDO = /^[1-9][0-9]{0,2}$/;
-const ESCENA_VALIDA = /^E[0-9]{2}$/;
+// `E07` o una de sus partes, `E07-2` (escenas de voz grabadas por partes).
+const ESCENA_VALIDA = /^E[0-9]{2}(-[0-9]{1,2})?$/;
 const MAXIMO_TOMA_BYTES = 209_715_200;
 const MAXIMO_DIGITOS_CONTENT_LENGTH = 9;
 

@@ -32,7 +32,7 @@ const CUENTA_ENSAYO: Cuenta[] = [
 
 function empezarAnimacion(ctx: ContextoSesion, actualEscena: EscenaTeleprompter) {
   const planActual = planDe(actualEscena, leerPreferencias().ritmo);
-  const escenaMontaje = escenaMontajeDe(ctx, actualEscena.id);
+  const escenaMontaje = escenaMontajeDe(ctx, actualEscena);
   const iniciosFrases = iniciosDeFrases(planActual, actualEscena.cues.length);
   const { lectura, sesion, montaje } = ctx;
   lectura.animar(planActual, {

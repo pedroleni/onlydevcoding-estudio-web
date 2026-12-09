@@ -206,6 +206,32 @@ describe("subida de tomas", () => {
     expect(fetchSimulado).not.toHaveBeenCalled();
   });
 
+  it.each(["E01-", "E01-100", "E1-1", "E01-a"])(
+    "rechaza la parte %s, que no cumple el patrón",
+    async (escena) => {
+      const fetchSimulado = vi.fn();
+      vi.stubGlobal("fetch", fetchSimulado);
+
+      const respuesta = await PUT(peticion(), contexto({ escena }));
+
+      expect(respuesta.status).toBe(400);
+      expect(fetchSimulado).not.toHaveBeenCalled();
+    },
+  );
+
+  it("reenvía la toma de una parte a la misma ruta de la API", async () => {
+    const fetchSimulado = vi.fn().mockResolvedValue(Response.json({}, { status: 201 }));
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    const respuesta = await PUT(peticion(), contexto({ escena: "E01-2" }));
+
+    expect(respuesta.status).toBe(201);
+    expect(fetchSimulado).toHaveBeenCalledWith(
+      "http://127.0.0.1:8000/api/cursos/react/lecciones/4/grabaciones/E01-2",
+      expect.objectContaining({ method: "PUT" }),
+    );
+  });
+
   it("reenvía una toma válida en streaming y devuelve el 201 de la API", async () => {
     const toma = {
       escena: "E01",

@@ -16,9 +16,10 @@ export function estadoInicial(
 ): string {
   if (!escena) return "Listo.";
   if (escena.modo === "voz") {
-    return grabada
-      ? `Ya grabada: ${escena.id}.wav (puedes repetirla).`
-      : "Pulsa Grabar cuando estés listo.";
+    if (!grabada) return "Pulsa Grabar cuando estés listo.";
+    return escena.parte
+      ? `Parte ${escena.parte.numero} de ${escena.parte.de} ya grabada (puedes repetirla).`
+      : `Ya grabada: ${escena.id}.wav (puedes repetirla).`;
   }
   return vistaCamara === "puntos"
     ? "Empezar pone en marcha el cronómetro."
