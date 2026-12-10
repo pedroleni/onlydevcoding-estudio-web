@@ -6,11 +6,7 @@ import { BarraEscenas } from "@/components/teleprompter/BarraEscenas";
 import { expandirPartes } from "@/lib/teleprompter/partes";
 import type { EscenaTeleprompter } from "@/lib/tipos";
 
-function escena(
-  id: string,
-  modo: EscenaTeleprompter["modo"],
-  grabada = false,
-): EscenaTeleprompter {
+function escena(id: string, modo: EscenaTeleprompter["modo"], grabada = false): EscenaTeleprompter {
   return {
     id,
     modo,
@@ -42,19 +38,14 @@ function conPartes(id: string, n: number): EscenaTeleprompter[] {
   ]);
 }
 
-const filaEscenas = () =>
-  screen.getByRole("group", { name: "Escenas del guion" });
+const filaEscenas = () => screen.getByRole("group", { name: "Escenas del guion" });
 const filaPartes = () => screen.getByRole("group", { name: /^Partes de/ });
 
 describe("BarraEscenas", () => {
   it("pinta un botón por escena con ✓ en las voces grabadas y la actual resaltada", () => {
     render(
       <BarraEscenas
-        escenas={[
-          escena("E02", "camara"),
-          escena("E03", "voz", true),
-          escena("E04", "voz"),
-        ]}
+        escenas={[escena("E02", "camara"), escena("E03", "voz", true), escena("E04", "voz")]}
         indice={2}
         grabadas={new Set(["E03"])}
         alElegir={vi.fn()}
@@ -62,13 +53,8 @@ describe("BarraEscenas", () => {
     );
 
     expect(screen.getByRole("button", { name: "E03 ✓" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "E04" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "E03 ✓" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(screen.getByRole("button", { name: "E04" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("button", { name: "E03 ✓" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("button", { name: "E02 🎥" })).toHaveAttribute(
       "title",
       "Escena ficticia E02",
@@ -85,9 +71,7 @@ describe("BarraEscenas", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("button", { name: "E02 🎥 ✓" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "E02 🎥 ✓" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "E05 🎥" })).toBeInTheDocument();
   });
 
@@ -102,12 +86,14 @@ describe("BarraEscenas", () => {
     );
 
     const arriba = within(filaEscenas()).getAllByRole("button");
-    expect(
-      arriba.map((b) => b.getAttribute("aria-label") ?? b.textContent),
-    ).toEqual(["E03", "E04"]);
-    expect(
-      within(filaEscenas()).getByRole("button", { name: "E04" }),
-    ).toHaveAttribute("title", "Escena ficticia E04");
+    expect(arriba.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
+      "E03",
+      "E04",
+    ]);
+    expect(within(filaEscenas()).getByRole("button", { name: "E04" })).toHaveAttribute(
+      "title",
+      "Escena ficticia E04",
+    );
   });
 
   it("debajo salen solo las partes de la escena actual, con la actual resaltada", () => {
@@ -121,19 +107,14 @@ describe("BarraEscenas", () => {
     );
 
     const partes = within(filaPartes()).getAllByRole("button");
-    expect(partes.map((b) => b.getAttribute("aria-label"))).toEqual([
-      "E04-1 ✓",
-      "E04-2",
-      "E04-3",
-    ]);
+    expect(partes.map((b) => b.getAttribute("aria-label"))).toEqual(["E04-1 ✓", "E04-2", "E04-3"]);
     expect(partes.map((b) => b.textContent)).toEqual(["1✓", "2", "3"]);
     expect(partes[1]).toHaveAttribute("aria-current", "true");
-    expect(
-      within(filaEscenas()).getByRole("button", { name: "E04" }),
-    ).toHaveAttribute("aria-current", "true");
-    expect(
-      screen.queryByRole("button", { name: /^E05-/ }),
-    ).not.toBeInTheDocument();
+    expect(within(filaEscenas()).getByRole("button", { name: "E04" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.queryByRole("button", { name: /^E05-/ })).not.toBeInTheDocument();
   });
 
   it("la escena lleva ✓ solo cuando todas sus partes están grabadas", () => {
@@ -145,9 +126,7 @@ describe("BarraEscenas", () => {
         alElegir={vi.fn()}
       />,
     );
-    expect(
-      within(filaEscenas()).getByRole("button", { name: "E04" }),
-    ).toBeInTheDocument();
+    expect(within(filaEscenas()).getByRole("button", { name: "E04" })).toBeInTheDocument();
 
     rerender(
       <BarraEscenas
@@ -157,9 +136,7 @@ describe("BarraEscenas", () => {
         alElegir={vi.fn()}
       />,
     );
-    expect(
-      within(filaEscenas()).getByRole("button", { name: "E04 ✓" }),
-    ).toBeInTheDocument();
+    expect(within(filaEscenas()).getByRole("button", { name: "E04 ✓" })).toBeInTheDocument();
   });
 
   it("una escena de una sola parte no pinta fila de partes", () => {
@@ -172,9 +149,7 @@ describe("BarraEscenas", () => {
       />,
     );
 
-    expect(
-      screen.queryByRole("group", { name: /^Partes de/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /^Partes de/ })).not.toBeInTheDocument();
   });
 
   it("dice por dónde vas y cuántas llevas grabadas", () => {
@@ -201,17 +176,11 @@ describe("BarraEscenas", () => {
       />,
     );
 
-    await userEvent.click(
-      within(filaEscenas()).getByRole("button", { name: "E03" }),
-    );
+    await userEvent.click(within(filaEscenas()).getByRole("button", { name: "E03" }));
     expect(alElegir).toHaveBeenLastCalledWith(0);
-    await userEvent.click(
-      within(filaEscenas()).getByRole("button", { name: "E04" }),
-    );
+    await userEvent.click(within(filaEscenas()).getByRole("button", { name: "E04" }));
     expect(alElegir).toHaveBeenLastCalledWith(1);
-    await userEvent.click(
-      within(filaPartes()).getByRole("button", { name: "E04-3" }),
-    );
+    await userEvent.click(within(filaPartes()).getByRole("button", { name: "E04-3" }));
     expect(alElegir).toHaveBeenLastCalledWith(3);
   });
 
@@ -226,7 +195,6 @@ describe("BarraEscenas", () => {
       />,
     );
 
-    for (const boton of screen.getAllByRole("button"))
-      expect(boton).toBeDisabled();
+    for (const boton of screen.getAllByRole("button")) expect(boton).toBeDisabled();
   });
 });

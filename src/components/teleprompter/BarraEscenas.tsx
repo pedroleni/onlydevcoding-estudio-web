@@ -104,15 +104,8 @@ export function BarraEscenas({
   const totalGrabadas = escenas.filter(({ id }) => grabadas.has(id)).length;
 
   return (
-    <nav
-      aria-label="Escenas"
-      className="border-b border-borde px-4 pt-2 pb-1.5 md:px-6"
-    >
-      <div
-        role="group"
-        aria-label="Escenas del guion"
-        className="flex flex-wrap gap-1.5"
-      >
+    <nav aria-label="Escenas" className="border-b border-borde px-4 pt-2 pb-1.5 md:px-6">
+      <div role="group" aria-label="Escenas del guion" className="flex flex-wrap gap-1.5">
         {grupos.map((grupo) => (
           <BotonEscena
             key={grupo.id}
@@ -127,15 +120,9 @@ export function BarraEscenas({
       {actual ? (
         <div className="mt-1.5 flex min-h-8 flex-wrap items-center gap-1.5 text-[13px]">
           <span className="font-mono font-bold text-tenue">{actual.id} ›</span>
-          <span className="mr-1.5 text-tenue">
-            {textoLegible(actual.titulo)}
-          </span>
+          <span className="mr-1.5 text-tenue">{textoLegible(actual.titulo)}</span>
           {actual.indices.length > 1 ? (
-            <div
-              role="group"
-              aria-label={`Partes de ${actual.id}`}
-              className="flex gap-1.5"
-            >
+            <div role="group" aria-label={`Partes de ${actual.id}`} className="flex gap-1.5">
               {actual.indices.map((i) => (
                 <button
                   key={escenas[i].id}
