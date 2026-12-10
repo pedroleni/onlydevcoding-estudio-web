@@ -424,6 +424,8 @@ describe("Teleprompter", () => {
   it("una escena de voz con partes sale partida y cada parte se sube con su id", async () => {
     pintar(datosConPartes);
 
+    // Las partes salen debajo al elegir su escena.
+    await userEvent.click(screen.getByRole("button", { name: "E06" }));
     await userEvent.click(screen.getByRole("button", { name: "E06-1 ✓" }));
     expect(screen.getByRole("status")).toHaveTextContent(
       "Parte 1 de 2 ya grabada (puedes repetirla).",
@@ -459,6 +461,7 @@ describe("Teleprompter", () => {
     vi.mocked(guardarTextos).mockResolvedValueOnce({ ok: true, teleprompter: datosConPartes });
     pintar(datosConPartes);
 
+    await userEvent.click(screen.getByRole("button", { name: "E06" }));
     await userEvent.click(screen.getByRole("button", { name: "E06-2" }));
     await userEvent.click(screen.getByRole("button", { name: "Editar texto" }));
     expect(screen.getAllByRole("textbox")).toHaveLength(1);

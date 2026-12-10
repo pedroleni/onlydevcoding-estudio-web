@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EscenaTeleprompter, ParteTeleprompter } from "@/lib/tipos";
 
-import { expandirPartes, idEscenaBase, separarIdParte } from "./partes";
+import { expandirPartes, idEscenaBase, separarIdParte, tituloEscenaBase } from "./partes";
 
 const parte = (numero: number, desde: number, hasta: number, grabada = false): ParteTeleprompter => ({
   numero,
@@ -57,5 +57,17 @@ describe("ids de las partes", () => {
     const [primera] = expandirPartes([larga]);
     expect(idEscenaBase(primera)).toBe("E07");
     expect(idEscenaBase(corta)).toBe("E08");
+  });
+});
+
+describe("tituloEscenaBase", () => {
+  const [primera] = expandirPartes([larga]);
+
+  it.each([
+    ["una escena sin partes", corta, "Escena ficticia"],
+    ["una parte, sin su «· parte N de M»", primera, "Escena ficticia"],
+    ["una parte cuyo título no lleva el sufijo", { ...primera, titulo: "Otro título" }, "Otro título"],
+  ])("%s", (_, escena, esperado) => {
+    expect(tituloEscenaBase(escena)).toBe(esperado);
   });
 });
