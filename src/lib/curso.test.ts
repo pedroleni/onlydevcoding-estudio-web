@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gruposPublicacion, marcaPublicacion } from "@/lib/curso";
+import { gruposPublicacion, marcaPublicacion, PIEZA_VALIDA } from "@/lib/curso";
 import type { EstadoLeccion } from "@/lib/tipos";
 
 function estado(parcial: Partial<EstadoLeccion>): EstadoLeccion {
@@ -103,4 +103,20 @@ describe("gruposPublicacion", () => {
     expect(grupos[0].titulo).toBeNull();
     expect(grupos[0].marcas.map((m) => m.texto)).toEqual(["YouTube", "Instagram", "TikTok", "LinkedIn"]);
   });
+});
+
+describe("PIEZA_VALIDA", () => {
+  it.each(["leccion", "leccion-parte-2", "leccion-parte-10", "reel-salida", "reel-salida-2", "short-1"])(
+    "admite %s",
+    (pieza) => {
+      expect(PIEZA_VALIDA.test(pieza)).toBe(true);
+    },
+  );
+
+  it.each(["leccion-parte-1", "leccion-parte-0", "leccion-2", "leccion-parte-02", "short-٠", "../x"])(
+    "rechaza %s",
+    (pieza) => {
+      expect(PIEZA_VALIDA.test(pieza)).toBe(false);
+    },
+  );
 });
