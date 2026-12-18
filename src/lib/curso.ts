@@ -2,6 +2,11 @@ import type { EstadoLeccion } from "@/lib/tipos";
 
 export const CURSO_VALIDO = /^[a-z0-9-]{1,40}$/;
 
+// Ids de pieza que admite la API: la lección («leccion» es la parte 1 y las demás
+// son «leccion-parte-N» desde la 2), los reels de salida y los shorts.
+export const PIEZA_VALIDA =
+  /^(leccion(-parte-([2-9]|[1-9][0-9]+))?|reel-salida(-[1-9][0-9]*)?|short-[1-9][0-9]*)$/;
+
 // Curso y número de lección que se pueden mandar a la API (las Server Actions reciben
 // los argumentos del cliente sin tipos garantizados).
 export function leccionValida(curso: unknown, numero: unknown): curso is string {

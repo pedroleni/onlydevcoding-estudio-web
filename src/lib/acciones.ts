@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 
 import { escribir } from "@/lib/api-escritura";
-import { CURSO_VALIDO, REDES } from "@/lib/curso";
+import { CURSO_VALIDO, PIEZA_VALIDA, REDES } from "@/lib/curso";
 import { detalleDe } from "@/lib/detalle-api";
 import { esObjeto } from "@/lib/es-objeto";
 import { errorLimitesTextos } from "@/lib/limites";
@@ -16,7 +16,6 @@ import type {
 } from "@/lib/tipos";
 import { errorUrlPublicacion } from "@/lib/url-publicacion";
 
-const PIEZA_VALIDA = /^(leccion|reel-salida(-[1-9][0-9]*)?|short-[1-9][0-9]*)$/;
 const REDES_VALIDAS = new Set<string>(REDES.map(([id]) => id));
 const ESTADOS_VALIDOS = new Set(["pendiente", "programado", "publicado"]);
 const FECHA_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/;

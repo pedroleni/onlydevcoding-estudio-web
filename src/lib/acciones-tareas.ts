@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { obtenerLeccion, obtenerLecciones, obtenerTemario } from "@/lib/api";
 import { escribir } from "@/lib/api-escritura";
 import { COLORES_TAREA } from "@/lib/colores-tareas";
-import { CURSO_VALIDO, REDES } from "@/lib/curso";
+import { CURSO_VALIDO, PIEZA_VALIDA, REDES } from "@/lib/curso";
 import { detalleDe } from "@/lib/detalle-api";
 import { esObjeto } from "@/lib/es-objeto";
 import { esFechaValida } from "@/lib/fechas";
@@ -14,7 +14,6 @@ import type { EnlaceTarea, TareaNueva, TipoTarea } from "@/lib/tipos";
 
 const HORA_VALIDA = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const TIPO_VALIDO = /^[a-z0-9-]{1,30}$/;
-const PIEZA_VALIDA = /^(leccion|reel-salida(-[1-9][0-9]*)?|short-[1-9][0-9]*)$/;
 const REDES_VALIDAS = new Set<string>(REDES.map(([id]) => id));
 const COLORES_VALIDOS = new Set<TipoTarea["color"]>(COLORES_TAREA.map(({ valor }) => valor));
 
